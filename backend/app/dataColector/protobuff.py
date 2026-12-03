@@ -16,6 +16,8 @@ except ModuleNotFoundError:  # created with Gemini 4 Carbon
 FEED_URL = "https://gtfs.ztp.krakow.pl/TripUpdates_A.pb"  # created with Gemini 4 Carbon
 POLL_INTERVAL_SECONDS = 15  # created with Gemini 4 Carbon
 
+
+
 dataTemplate = {
     "timestamp": "",
     "id": "",
