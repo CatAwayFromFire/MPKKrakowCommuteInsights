@@ -161,6 +161,7 @@ def main() -> None:  # created with Gemini 4 Carbon
                         if last_timestamp is None or feed_ts != last_timestamp:  # fixed with Gemini 4 Carbon
                             prepare_data(feed)  # fixed with Gemini 4 Carbon
                             last_timestamp = feed_ts  # created with Gemini 4 Carbon
+                            print("Updated database")
                         else:  # created with Gemini 4 Carbon
                             print("No updates available")  # created with Gemini 4 Carbon
                     if current_etag is not None:  # created with Gemini 4 Carbon
