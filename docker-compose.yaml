@@ -6,7 +6,6 @@ services:
     env_file:
       - .env
     ports:
-      - "100.76.9.25:5432:5432"
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -17,6 +16,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+
+  collector:
+    build:
+      context: backend/app/dataColector
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_IP=db
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - app_network
 
 volumes:
   postgres_data:

@@ -140,7 +140,8 @@ while True:
 
     if Etag != r.headers["ETag"]:
         timestamp = time.time()
-        transformation(r.content,timestamp)
+        # transformation(r.content,timestamp)
+        #trzeba naprawic aby nie nadpisywac co pobranie wszystkich wpisów
         print("zrobione, ide spac")
     time.sleep(60*60*24)
 

@@ -1,0 +1,7 @@
+httpx
+sqlalchemy>=2.0
+python-dotenv
+gtfs-realtime-bindings
+protobuf
+psycopg2-binary
+psycopg[binary]
