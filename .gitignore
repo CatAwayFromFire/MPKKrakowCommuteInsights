@@ -48,3 +48,6 @@ wheels/
 .env.*
 !.env.example
 /.venv
+
+# Testing cache
+.pytest_cache/

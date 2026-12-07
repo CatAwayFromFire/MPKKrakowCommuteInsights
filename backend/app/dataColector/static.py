@@ -22,9 +22,8 @@ import json
 from typing import Any
 
 load_dotenv()
-engine = create_engine(f"postgresql://{os.getenv("POSTGRES_USER")}:{os.getenv("POSTGRES_PASSWORD")}@{os.getenv("POSTGRES_IP")}/{os.getenv("POSTGRES_DB")}")
+engine = create_engine(f'postgresql://{os.getenv("POSTGRES_USER")}:{os.getenv("POSTGRES_PASSWORD")}@{os.getenv("POSTGRES_IP")}/{os.getenv("POSTGRES_DB")}')
 
-Base.metadata.create_all(engine)
 
 
 def createHash(record : dict, agruments : list[str]) -> str:
@@ -132,17 +131,21 @@ def transformation(content,timestamp):
             update_database(list_content,filename,time.time())
         print("koniec plików")
 
+def main():
+    Base.metadata.create_all(engine)
+    # TODO make request with etag to not download the redundant data
+    Etag = ''
+    while True:
+        r = httpx.get("https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip")
 
-# TODO make request with etag to not download the redundant data
-Etag = ''
-while True:
-    r = httpx.get("https://gtfs.ztp.krakow.pl/GTFS_KRK_A.zip")
-
-    if Etag != r.headers["ETag"]:
-        timestamp = time.time()
-        # transformation(r.content,timestamp)
-        #trzeba naprawic aby nie nadpisywac co pobranie wszystkich wpisów
-        print("zrobione, ide spac")
-    time.sleep(60*60*24)
+        if Etag != r.headers["ETag"]:
+            timestamp = time.time()
+            # transformation(r.content,timestamp)
+            #trzeba naprawic aby nie nadpisywac co pobranie wszystkich wpisów
+            print("zrobione, ide spac")
+        time.sleep(60*60*24)
+if __name__ == "__main__":
+    main()
+    
 
 
