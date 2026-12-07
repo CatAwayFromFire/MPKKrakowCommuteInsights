@@ -4,6 +4,7 @@ from static import createHash, update_database, transformation
 from sqlalchemy import create_engine, select
 from database.staticTemplate import Base, Trip
 from sqlalchemy.orm import Session
+from pathlib import Path
 
 def test_createHash():
     record = {
@@ -67,7 +68,7 @@ def test_update_database_empty(monkeypatch):
     update_database(records, "trips.txt", 1234567890)
     with Session(fake_engine) as session:
         rows = session.scalars(select(Trip)).all()
-        assert len(rows) == 1 #it would be a reasonable behaviour to only append the database with the fully completed entries
+        assert len(rows) == 2
         assert rows[0].route_id == "126"
         assert rows[0].service_id == "S1"  # created with Gemini Argon
         assert rows[0].trip_id == "T1"  # created with Gemini Argon
@@ -76,3 +77,18 @@ def test_update_database_empty(monkeypatch):
         assert rows[0].row_hash == hashlib.md5("126S1T11SH1".encode("utf-8")).hexdigest()  # created with Gemini Argon
         assert rows[0].valid_from == date.today()  # created with Gemini Argon
         assert rows[0].valid_to is None  # created with Gemini Argon
+def test_transformation(monkeypatch):
+    test_zip_path = Path(__file__).parent/"data_static_test.zip"
+    fake_engine = create_engine("sqlite:///:memory:") #created with Gemini Hydrogen
+    Base.metadata.create_all(fake_engine)
+    monkeypatch.setattr("static.engine", fake_engine)
+    zip_bytes = test_zip_path.read_bytes()
+    transformation(zip_bytes, 12345)
+
+    with Session(fake_engine) as session:
+        #chose trips arbitrarily as a representative sample
+        #if we got here it means all the other tables were also created and populated
+        trips = session.scalars(select(Trip)).all()
+        assert len(trips) == 49
+        assert trips[0].trip_id == "20261205_1_130823375_2"
+

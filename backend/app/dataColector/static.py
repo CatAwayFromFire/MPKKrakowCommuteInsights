@@ -30,7 +30,7 @@ def createHash(record : dict, agruments : list[str]) -> str:
     m = hashlib.md5()
     for k, v in record.items():
         if v == "":
-            record[k] = None
+            record[k] = "None" #making it a "normal" None crashes the hashing process. 
 
     for arg in agruments:
         m.update(record[arg].encode("utf-8"))
