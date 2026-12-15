@@ -167,7 +167,7 @@ def test_update_database(clean_protobuff_db):
         rows = session.scalars(select(TripStopUpdate))
         rows_by_key = {(r.trip_id, r.stop_id) : r for r in rows}
         assert len(rows_by_key) == 4
-        assert rows_by_key[("T1", "7538")].arival_time == '1794410800' #does a value that was not in new data stay?
-        assert rows_by_key[("T1", "10872")].arival_delay == '145' #does a value that was in both data get updated?
+        assert str(rows_by_key[("T1", "7538")].arival_time) == '1794410800' #does a value that was not in new data stay?
+        assert str(rows_by_key[("T1", "10872")].arival_delay) == '145' #does a value that was in both data get updated?
         assert rows_by_key[("T1", "7537")].departure_time is None #does a last stop in a course get correctly handled? Also, is this new record added?
-        assert rows_by_key[("T2", "8474")].timestamp == '1794410700' #are redundant records correctly skipped? 
+        assert str(rows_by_key[("T2", "8474")].timestamp) == '1794410700' #are redundant records correctly skipped? 
