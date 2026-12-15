@@ -1,5 +1,12 @@
 from fastapi import FastAPI, Query  # created with Gemini 4 Carbon
+import psycopg
+from dotenv import load_dotenv
+import os
 
+from apiFunctions import ApiFetcher
+
+load_dotenv()
+apifetcher = ApiFetcher(f"postgresql://{os.getenv('POSTGRES_USER')}:{os.getenv('POSTGRES_PASSWORD')}@{os.getenv('POSTGRES_IP')}/{os.getenv('POSTGRES_DB')}")
 app = FastAPI(  # created with Gemini 4 Carbon
     title="MPK Kraków Commute Insights API",  # created with Gemini 4 Carbon
     description="REST API aplikacji jaksiespoznie.pl (MPK Kraków Commute Insights).",  # created with Gemini 4 Carbon
@@ -14,7 +21,7 @@ app = FastAPI(  # created with Gemini 4 Carbon
     description="Zwraca wszystkie dostępne linie z podziałem na autobusy i tramwaje.",  # created with Gemini 4 Carbon
 )  # created with Gemini 4 Carbon
 def get_lines():  # created with Gemini 4 Carbon
-    pass  # created with Gemini 4 Carbon
+    return apifetcher.lines()
 
 
 @app.get(  # created with Gemini 4 Carbon
@@ -26,7 +33,7 @@ def get_lines():  # created with Gemini 4 Carbon
 def get_directions(  # created with Gemini 4 Carbon
     line: str = Query(..., description='Numer/oznaczenie linii (np. "126")'),  # created with Gemini 4 Carbon
 ):  # created with Gemini 4 Carbon
-    pass  # created with Gemini 4 Carbon
+    return apifetcher.directions(str(line))
 
 
 @app.get(  # created with Gemini 4 Carbon
@@ -39,7 +46,7 @@ def get_stops(  # created with Gemini 4 Carbon
     line: str = Query(..., description="Oznaczenie linii"),  # created with Gemini 4 Carbon
     direction: str = Query(..., description="Kierunek (lub direction_id)"),  # created with Gemini 4 Carbon
 ):  # created with Gemini 4 Carbon
-    pass  # created with Gemini 4 Carbon
+    return apifetcher.stops(str(line),str(direction))
 
 
 @app.get(  # created with Gemini 4 Carbon
@@ -51,9 +58,9 @@ def get_stops(  # created with Gemini 4 Carbon
 def get_trips(  # created with Gemini 4 Carbon
     line: str = Query(..., description="Oznaczenie linii"),  # created with Gemini 4 Carbon
     direction: str = Query(..., description="Kierunek kursu"),  # created with Gemini 4 Carbon
-    stop: str = Query(..., description="Identyfikator lub nazwa przystanku"),  # created with Gemini 4 Carbon
+    stop: str = Query(..., description="nazwa przystanku"),  # created with Gemini 4 Carbon
 ):  # created with Gemini 4 Carbon
-    pass  # created with Gemini 4 Carbon
+    return apifetcher.trips(str(line),str(direction),str(stop))
 
 
 @app.get(  # created with Gemini 4 Carbon
