@@ -4,9 +4,12 @@ matplotlib>=3.10.0
 gtfs-realtime-bindings>=3.0.0
 protobuf>=5.0.0
 ipykernel>=6.0.0
-database
+# removed invalid 'database' entry - fixed with Gemini 4 Neon
 httpx
 pytest
 python-dotenv
 sqlalchemy
 testcontainers
+fastapi[standard]
+psycopg2-binary  # created with Gemini 4 Neon
+psycopg[binary]  # created with Gemini 4 Neon
