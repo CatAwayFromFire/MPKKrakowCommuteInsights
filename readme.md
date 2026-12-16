@@ -26,7 +26,82 @@ POSTGRES_IP=localhost
 
 ## Budowanie i uruchomienie
 
-### Przez Docker Compose (zalecane)
+### Z gotowych obrazów kontenerów (GHCR)
+
+Dla każdego wydania oznaczonego tagiem `vX.Y.Z` pipeline buduje i publikuje obrazy kontenerów w GitHub Container Registry (GHCR):
+- `ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-data_collector:<wersja>`
+- `ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-api:<wersja>`
+
+*(Jeśli obrazy w GHCR są prywatne, zaloguj się wcześniej poleceniem `docker login ghcr.io` przy użyciu GitHub PAT z uprawnieniem `read:packages`.)*
+
+1. Pobierz obrazy dla wybranej wersji (np. `v0.1.0`, zamieniając tag na dowolne inne wydanie `vX.Y.Z`):
+   ```bash
+   docker pull ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-data_collector:v0.1.0
+   docker pull ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-api:v0.1.0
+   ```
+2. W katalogu z plikiem `.env` utwórz `docker-compose.yml` korzystający z pobranych obrazów:
+   ```yaml
+   services:
+     db:
+       image: postgres:16-alpine
+       container_name: app_postgres
+       restart: unless-stopped
+       env_file:
+         - .env
+       ports:
+         - "127.0.0.1:5432:5432"
+       volumes:
+         - postgres_data:/var/lib/postgresql/data
+       networks:
+         - app_network
+       healthcheck:
+         test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+         interval: 10s
+         timeout: 5s
+         retries: 5
+
+     collector:
+       image: ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-data_collector:v0.1.0
+       env_file:
+         - .env
+       environment:
+         - POSTGRES_IP=db
+       depends_on:
+         db:
+           condition: service_healthy
+       restart: unless-stopped
+       networks:
+         - app_network
+
+     api:
+       image: ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-api:v0.1.0
+       env_file:
+         - .env
+       environment:
+         - POSTGRES_IP=db
+       depends_on:
+         db:
+           condition: service_healthy
+       ports:
+         - "127.0.0.1:8000:8000"
+       restart: unless-stopped
+       networks:
+         - app_network
+
+   volumes:
+     postgres_data:
+
+   networks:
+     app_network:
+       driver: bridge
+   ```
+3. Uruchom cały stos:
+   ```bash
+   docker compose up -d
+   ```
+   API będzie dostępne pod adresem `http://127.0.0.1:8000`, a dokumentacja Swagger UI pod `http://127.0.0.1:8000/docs`.
+
+### Ze źródeł przez Docker Compose (zalecane podczas developmentu)
 
 ```bash
 docker compose up --build
