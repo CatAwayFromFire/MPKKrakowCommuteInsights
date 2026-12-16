@@ -18,9 +18,10 @@ Zestawienie wykorzystania narzędzi LLM w projekcie, sporządzone na podstawie p
 | `.github/workflows/docker_build.yml` (4 linie: L42, L46, L51, L60) | Gemini 4 Neon | Poprawki konfiguracji logowania do GHCR (`registry`), `id: meta` oraz kroku budowania i wypychania obrazów Docker (commit `b4a536e`). |
 | `requirements.txt` (3 linie: L7 `fixed`, L14–15 `created`) | Gemini 4 Neon | Usunięcie błędnego wpisu `database` i dodanie sterowników PostgreSQL (`psycopg2-binary`, `psycopg[binary]`) wymaganych przez testy/CI (commit `b4a536e`). |
 | `docs/LLM_USAGE.md` (cały plik) | Gemini / Antigravity | Wygenerowano zestawienie na podstawie podpisanych linii w kodzie źródłowym i historii Git; wymaga końcowej weryfikacji autorów przed commitem. |
+| `readme.md` (cały plik) | Gemini (Antigravity) | Wygenerowano dokumentację projektu (opis, instrukcje uruchomienia i testów, diagram klas Mermaid, tabelę OOP i link do rejestru LLM) na podstawie aktualnego stanu repozytorium; do weryfikacji przez autorów. |
 
 ## Uwagi
 
-- Pliki napisane bez oznaczeń użycia AI: `backend/app/api/apiFunctions.py`, `docker-compose.yaml`, `backend/app/dataColector/Dockerfile`, `backend/app/dataColector/requirements.txt`, `pytest.ini`, `readme.md`.
+- Pliki napisane bez oznaczeń użycia AI: `backend/app/api/apiFunctions.py`, `docker-compose.yaml`, `backend/app/dataColector/Dockerfile`, `backend/app/dataColector/requirements.txt`, `pytest.ini`.
 - Do weryfikacji przez autorów: `API.md` oraz `ARCHITECTURE.md` nie posiadają tagów liniowych w treści — należy upewnić się, czy powstawały z pomocą LLM, a jeśli tak, dopisać je do powyższej tabeli.
 - W każdym przyszłym commicie zawierającym kod, testy, dokumentację lub konfigurację utworzoną z pomocą LLM (w tym w commicie dodającym `docs/LLM_USAGE.md`) należy dodać na końcu opisu stopkę w formacie `LLM: <narzędzie>; <krótki opis>`.
