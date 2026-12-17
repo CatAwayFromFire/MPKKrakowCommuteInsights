@@ -1,4 +1,4 @@
-name: Build and Push Docker Images to GHCR
+name: Build, Push Docker Images and Publish Release  # fixed with Gemini (Antigravity)
 
 on:  # fixed with Gemini (Antigravity)
   push:  # fixed with Gemini (Antigravity)
@@ -8,8 +8,6 @@ on:  # fixed with Gemini (Antigravity)
 env:
   REGISTRY: ghcr.io
   IMAGE_PREFIX: ${{ github.repository }}
-
-
 
 jobs:
   build_and_push:
@@ -48,8 +46,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.service }}
+          # fixed with Gemini (Antigravity)
           tags: |
-            type=semver,pattern=v{{version}}  # fixed with Gemini (Antigravity)
+            type=semver,pattern=v{{version}}
             type=semver,pattern={{version}}
             type=sha,prefix=sha-
 
@@ -64,5 +63,138 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
+  release:  # created with Gemini (Antigravity)
+    needs: build_and_push  # created with Gemini (Antigravity)
+    runs-on: ubuntu-latest  # created with Gemini (Antigravity)
+    permissions:  # created with Gemini (Antigravity)
+      contents: write  # created with Gemini (Antigravity)
 
+    steps:  # created with Gemini (Antigravity)
+      - name: Checkout repository  # created with Gemini (Antigravity)
+        uses: actions/checkout@v4  # created with Gemini (Antigravity)
 
+      - name: Build release package  # created with Gemini (Antigravity)
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          REPO_LOWER="$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          PKG_NAME="mpk-krakow-commute-insights-${VERSION}"
+          ARCHIVE_NAME="${PKG_NAME}.tar.gz"
+          PKG_DIR="release_dist/${PKG_NAME}"
+
+          mkdir -p "${PKG_DIR}"
+          cp .env.example "${PKG_DIR}/.env.example"
+
+          cat <<'EOF' > "${PKG_DIR}/docker-compose.yml"
+          services:
+            db:
+              image: postgres:16-alpine
+              container_name: app_postgres
+              restart: unless-stopped
+              env_file:
+                - .env
+              ports:
+                - "127.0.0.1:5432:5432"
+              volumes:
+                - postgres_data:/var/lib/postgresql/data
+              networks:
+                - app_network
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+                interval: 10s
+                timeout: 5s
+                retries: 5
+
+            collector:
+              image: ghcr.io/__REPO_LOWER__-data_collector:__VERSION__
+              env_file:
+                - .env
+              environment:
+                - POSTGRES_IP=db
+              depends_on:
+                db:
+                  condition: service_healthy
+              restart: unless-stopped
+              networks:
+                - app_network
+
+            api:
+              image: ghcr.io/__REPO_LOWER__-api:__VERSION__
+              env_file:
+                - .env
+              environment:
+                - POSTGRES_IP=db
+              depends_on:
+                db:
+                  condition: service_healthy
+              ports:
+                - "127.0.0.1:8000:8000"
+              restart: unless-stopped
+              networks:
+                - app_network
+
+          volumes:
+            postgres_data:
+
+          networks:
+            app_network:
+              driver: bridge
+          EOF
+          sed -i "s|__REPO_LOWER__|${REPO_LOWER}|g; s|__VERSION__|${VERSION}|g" "${PKG_DIR}/docker-compose.yml"
+
+          cat <<'EOF' > "${PKG_DIR}/README.md"
+          # MPK Kraków Commute Insights (__VERSION__)
+
+          Paczka uruchomieniowa aplikacji wykorzystująca gotowe obrazy kontenerów z GHCR:
+          - `ghcr.io/__REPO_LOWER__-data_collector:__VERSION__`
+          - `ghcr.io/__REPO_LOWER__-api:__VERSION__`
+
+          ## Wymagania
+
+          - Docker oraz Docker Compose
+
+          ## Konfiguracja
+
+          Skopiuj przykładowy plik zmiennych środowiskowych i w razie potrzeby zmień hasło `POSTGRES_PASSWORD`:
+
+          ```bash
+          cp .env.example .env
+          ```
+
+          ## Uruchomienie
+
+          *(Jeśli obrazy w GHCR są prywatne, zaloguj się wcześniej poleceniem `docker login ghcr.io`.)*
+
+          ```bash
+          docker compose up -d
+          ```
+
+          Po uruchomieniu:
+          - API: `http://127.0.0.1:8000`
+          - Dokumentacja Swagger UI: `http://127.0.0.1:8000/docs`
+
+          ## Zatrzymanie
+
+          ```bash
+          docker compose down
+          ```
+          EOF
+          sed -i "s|__REPO_LOWER__|${REPO_LOWER}|g; s|__VERSION__|${VERSION}|g" "${PKG_DIR}/README.md"
+
+          tar -C release_dist -czf "${ARCHIVE_NAME}" "${PKG_NAME}"
+          tar -tzf "${ARCHIVE_NAME}"
+          echo "ARCHIVE_NAME=${ARCHIVE_NAME}" >> "${GITHUB_ENV}"
+
+      - name: Publish GitHub Release  # created with Gemini (Antigravity)
+        env:  # created with Gemini (Antigravity)
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # created with Gemini (Antigravity)
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          if gh release view "${VERSION}" >/dev/null 2>&1; then
+            gh release upload "${VERSION}" "${ARCHIVE_NAME}" --clobber
+          else
+            gh release create "${VERSION}" "${ARCHIVE_NAME}" \
+              --title "Release ${VERSION}" \
+              --generate-notes
+          fi

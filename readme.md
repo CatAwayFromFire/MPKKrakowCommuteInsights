@@ -28,7 +28,17 @@ POSTGRES_IP=localhost
 
 ### Z gotowych obrazów kontenerów (GHCR)
 
-Dla każdego wydania oznaczonego tagiem `vX.Y.Z` pipeline buduje i publikuje obrazy kontenerów w GitHub Container Registry (GHCR):
+Dla każdego wydania oznaczonego tagiem `vX.Y.Z` pipeline buduje i publikuje obrazy kontenerów w GitHub Container Registry (GHCR) oraz tworzy wydanie w **GitHub Releases** z gotową paczką uruchomieniową `mpk-krakow-commute-insights-vX.Y.Z.tar.gz` (zawierającą `docker-compose.yml`, `.env.example` i `README.md`).
+
+**Najprostsze uruchomienie z paczki wydania (GitHub Releases):**
+```bash
+tar -xzf mpk-krakow-commute-insights-v0.1.0.tar.gz
+cd mpk-krakow-commute-insights-v0.1.0
+cp .env.example .env
+docker compose up -d
+```
+
+**Ręczne pobranie obrazów z GHCR:**
 - `ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-data_collector:<wersja>`
 - `ghcr.io/catawayfromfire/mpkkrakowcommuteinsights-api:<wersja>`
 
